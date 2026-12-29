@@ -23,7 +23,7 @@ export const useBookingSubmission = () => {
 
     for (const field of REQUIRED_BOOKING_FORM_FIELDS) {
       if (!bookingForm[field].trim()) {
-        nextErrors[field] = 'This field is required';
+        nextErrors[field] = 'Обязательное поле';
       }
     }
 
@@ -56,17 +56,12 @@ export const useBookingSubmission = () => {
       await ClientSlotsApi.bookSlot(bookingForm.slotId, payload);
 
       clearBookingForm();
-
-      notifications.add({
-        severity: 'success',
-        summary: 'Booking request sent',
-      });
       return true;
     } catch (error) {
       console.error(error);
       notifications.add({
         severity: 'error',
-        summary: "Sorry, your booking wasn't sent",
+        summary: 'Не получилось записаться. Попробуй ещё раз.',
       });
       return false;
     } finally {
