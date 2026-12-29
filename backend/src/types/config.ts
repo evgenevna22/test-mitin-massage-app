@@ -14,7 +14,7 @@ const EnvSchema = z
     FIREBASE_PRIVATE_KEY: z.string(),
     FRONTEND_URL: z.url().default('https://test-mitin-massage-app.vercel.app'),
     CORS_ORIGINS: z.string().optional(),
-    CRON_SECRET: z.string().min(1).optional(),
+    BOOKING_REMINDERS_ENABLED: z.enum(['true', 'false']).optional(),
   })
   .transform((env) => {
     const masterTelegramIds = env.MASTER_TELEGRAM_IDS
@@ -42,6 +42,10 @@ const EnvSchema = z
       ...env,
       MASTER_TELEGRAM_IDS: masterTelegramIds,
       FRONTEND_URL: frontendUrl,
+      // On by default everywhere except local development, so a dev server doesn't remind real clients.
+      BOOKING_REMINDERS_ENABLED: env.BOOKING_REMINDERS_ENABLED
+        ? env.BOOKING_REMINDERS_ENABLED === 'true'
+        : env.NODE_ENV !== 'development',
       CORS_ORIGINS: Array.from(
         new Set([frontendUrl, ...devCorsOrigins, ...extraCorsOrigins])
       ),

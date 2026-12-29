@@ -1,9 +1,17 @@
 import { db } from '../firebase';
-import { getHourInMs, getStudioDateTime, getStudioSlotStart } from '../helpers';
+import {
+  getHourInMs,
+  getMinInMs,
+  getStudioDateTime,
+  getStudioSlotStart,
+} from '../helpers';
 import { SlotSchema } from '../schemas';
 import { TelegramService } from '../telegram/service';
 import { botTexts } from '../telegram/texts';
-import { BOOKING_REMINDER_LEAD_TIME_IN_HOURS } from '../consts';
+import {
+  BOOKING_REMINDER_CHECK_INTERVAL_IN_MINS,
+  BOOKING_REMINDER_LEAD_TIME_IN_HOURS,
+} from '../consts';
 import type { Slot } from '../types';
 
 const REMINDER_LEAD_TIME_IN_MS = getHourInMs(
@@ -39,8 +47,8 @@ export type ReminderRunResult = {
 
 /**
  * Sends a reminder for every booking that starts within the next 24 hours and has not been reminded yet.
- * Safe to call as often as needed: each slot is claimed in a transaction before its message is sent,
- * so overlapping runs never remind the same booking twice.
+ * Each slot is claimed in a transaction before its message is sent,
+ * so overlapping runs or several instances never remind the same booking twice.
  */
 export const sendDueBookingReminders = async (
   now = new Date()
@@ -120,4 +128,36 @@ export const sendDueBookingReminders = async (
   }
 
   return result;
+};
+
+/**
+ * Checks for due reminders inside the backend process every few minutes, with no external scheduler.
+ * This needs an always-on server: while an instance sleeps, nothing is sent; reminders that are
+ * still due go out on the first check after it wakes.
+ */
+export const startBookingReminderScheduler = () => {
+  let isRunning = false;
+
+  const runCheck = async () => {
+    if (isRunning) {
+      return;
+    }
+
+    isRunning = true;
+    try {
+      const result = await sendDueBookingReminders();
+      if (result.checked > 0) {
+        console.log('Booking reminders run:', result);
+      }
+    } catch (error) {
+      console.error('Failed to send booking reminders:', error);
+    } finally {
+      isRunning = false;
+    }
+  };
+
+  void runCheck();
+  setInterval(() => {
+    void runCheck();
+  }, getMinInMs(BOOKING_REMINDER_CHECK_INTERVAL_IN_MINS));
 };

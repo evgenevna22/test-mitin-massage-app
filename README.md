@@ -62,7 +62,7 @@ FIREBASE_CLIENT_EMAIL=<service_account_client_email>
 FIREBASE_PRIVATE_KEY=<service_account_private_key>
 FRONTEND_URL=<optional_deployed_frontend_url>
 CORS_ORIGINS=<optional_extra_origins_separated_by_commas>
-CRON_SECRET=<random_secret_for_the_reminder_endpoint>
+BOOKING_REMINDERS_ENABLED=<optional_true_or_false>
 ```
 
 `FRONTEND_URL` is the Mini App address opened by the bot's `/start` button and the main allowed CORS origin; it defaults to `https://test-mitin-massage-app.vercel.app`. With `NODE_ENV=development`, `http://localhost:5173` is allowed too. Put any other origin, for example a LAN address for testing on a phone, in `CORS_ORIGINS`.
@@ -96,17 +96,18 @@ Firestore composite indexes are created from the links that Firestore prints in 
 
 Clients get a Telegram reminder with a cancel button 24 hours before their appointment. Bookings made less than 24 hours ahead don't get a separate reminder, because the confirmation was just sent.
 
-The free Render instance sleeps after about 15 minutes without requests, so an in-process timer would miss reminders. Instead, an external scheduler calls `POST /cron/reminders` with the header `Authorization: Bearer <CRON_SECRET>`. Each call sends every reminder that is due and marks the booking with `reminderSentAt`, so repeated or overlapping calls never send a reminder twice. A schedule of every 10 minutes (for example on cron-job.org) keeps reminders on time and also keeps the instance awake. Without `CRON_SECRET`, the endpoint answers `401`.
+The backend checks for due reminders itself every 5 minutes, with no external scheduler. Each booking is marked with `reminderSentAt` in the same transaction that claims it, so restarts or several instances never send a reminder twice. Reminders are on by default and off with `NODE_ENV=development`, so a local server doesn't message real clients; set `BOOKING_REMINDERS_ENABLED` to override.
+
+This needs a server that doesn't sleep. On a free Render instance, which sleeps after about 15 minutes without requests, nothing is sent while it sleeps, and reminders that are still due go out after it wakes.
 
 ## API
 
-Every route except `/`, `/health`, `/webhook`, and `/cron/reminders` expects Telegram authentication. The webhook instead requires the configured `X-Telegram-Bot-Api-Secret-Token` header. Routes below `/master` are restricted to the authenticated master's Telegram ID. Clients choose a master before viewing that master's calendar.
+Every route except `/`, `/health`, and `/webhook` expects Telegram authentication. The webhook instead requires the configured `X-Telegram-Bot-Api-Secret-Token` header. Routes below `/master` are restricted to the authenticated master's Telegram ID. Clients choose a master before viewing that master's calendar.
 
 | Method | Route | Purpose |
 | --- | --- | --- |
 | `GET` | `/health` | Check that the server is available |
 | `POST` | `/webhook` | Receive Telegram bot updates using the configured webhook secret |
-| `POST` | `/cron/reminders` | Send due 24-hour reminders (requires `Authorization: Bearer <CRON_SECRET>`) |
 | `GET` | `/role` | Read the current role and role-switching permission |
 | `GET` | `/slots/masters` | List masters available for booking |
 | `GET` | `/slots/availability/:masterId/:year/:month` | Get free slots for a master's month |
