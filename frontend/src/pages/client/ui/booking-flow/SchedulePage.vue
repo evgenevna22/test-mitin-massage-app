@@ -301,7 +301,7 @@ onMounted(async () => {
   }
 
   try {
-    masterId.value = await ensureBookingMaster();
+    masterId.value = await ensureBookingMaster(bookingForm.slotId);
   } catch (error) {
     console.error(error);
     hasLoadingError.value = true;

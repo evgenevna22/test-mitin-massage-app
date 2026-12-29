@@ -8,7 +8,15 @@ import { useSlotsStore } from '../../model/slots-store';
 export const useBookingMaster = () => {
   const slotsStore = useSlotsStore();
 
-  const ensureBookingMaster = async (): Promise<string> => {
+  const ensureBookingMaster = async (slotId = ''): Promise<string> => {
+    // Slot ids are "<encoded masterId>_<date>_<time>"; a slot picked on the home screen
+    // can belong to any master, so its own master wins over the default one.
+    const slotMasterId = slotId ? decodeURIComponent(slotId.split('_')[0]) : '';
+
+    if (slotMasterId && slotsStore.selectedMasterId !== slotMasterId) {
+      slotsStore.selectMaster(slotMasterId);
+    }
+
     if (slotsStore.selectedMasterId) {
       return slotsStore.selectedMasterId;
     }
