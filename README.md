@@ -7,6 +7,8 @@ Mitin Massage is a small Telegram Mini App for booking massage appointments thro
 - Shows the calendar with free appointment times.
 - Lets clients book an available time and receive a confirmation in Telegram.
 - Notifies the administrator when a new appointment is made.
+- Lets clients cancel a booking with the button under the bot's confirmation; the master gets a message about it.
+- Reminds clients about their booking 24 hours before it starts.
 - Lets each master create appointment slots for several dates at once, with a chosen time range.
 - Shows a few upcoming booked appointments in the master's area.
 - Determines master access from the visitor's Telegram ID. Masters can switch to the client view to see the experience from the other side.
@@ -58,7 +60,12 @@ DEV_TELEGRAM_USER_ID=<optional_master_telegram_id_for_local_testing>
 FIREBASE_PROJECT_ID=<firebase_project_id>
 FIREBASE_CLIENT_EMAIL=<service_account_client_email>
 FIREBASE_PRIVATE_KEY=<service_account_private_key>
+FRONTEND_URL=<optional_deployed_frontend_url>
+CORS_ORIGINS=<optional_extra_origins_separated_by_commas>
+CRON_SECRET=<random_secret_for_the_reminder_endpoint>
 ```
+
+`FRONTEND_URL` is the Mini App address opened by the bot's `/start` button and the main allowed CORS origin; it defaults to `https://test-mitin-massage-app.vercel.app`. With `NODE_ENV=development`, `http://localhost:5173` is allowed too. Put any other origin, for example a LAN address for testing on a phone, in `CORS_ORIGINS`.
 
 5. If `FIREBASE_PRIVATE_KEY` is stored on one line in the `.env` file, keep line breaks as `\n`.
 With those values in place, run the API in one terminal:
@@ -83,16 +90,23 @@ For production: requests come from the Telegram Web App; the server checks the `
 
 The bot webhook is separate from Mini App authentication. In Render, set `TELEGRAM_WEBHOOK_SECRET` to a random value containing only letters, numbers, `_`, or `-`. Register the webhook by sending a `POST` request to `https://api.telegram.org/bot<BOT_TOKEN>/setWebhook` with `url=https://test-mitin-massage-app.onrender.com/webhook` and `secret_token` set to the same value. The backend checks Telegram's `X-Telegram-Bot-Api-Secret-Token` header before processing an update. Do not commit the secret or the bot token.
 
-Deploy the Firestore composite indexes declared in `firestore.indexes.json` with `firebase deploy --only firestore:indexes` after selecting the Firebase project.
+Firestore composite indexes are created from the links that Firestore prints in the error when a query needs a missing index.
+
+## Booking reminders
+
+Clients get a Telegram reminder with a cancel button 24 hours before their appointment. Bookings made less than 24 hours ahead don't get a separate reminder, because the confirmation was just sent.
+
+The free Render instance sleeps after about 15 minutes without requests, so an in-process timer would miss reminders. Instead, an external scheduler calls `POST /cron/reminders` with the header `Authorization: Bearer <CRON_SECRET>`. Each call sends every reminder that is due and marks the booking with `reminderSentAt`, so repeated or overlapping calls never send a reminder twice. A schedule of every 10 minutes (for example on cron-job.org) keeps reminders on time and also keeps the instance awake. Without `CRON_SECRET`, the endpoint answers `401`.
 
 ## API
 
-Every route except `/`, `/health`, and `/webhook` expects Telegram authentication. The webhook instead requires the configured `X-Telegram-Bot-Api-Secret-Token` header. Routes below `/master` are restricted to the authenticated master's Telegram ID. Clients choose a master before viewing that master's calendar.
+Every route except `/`, `/health`, `/webhook`, and `/cron/reminders` expects Telegram authentication. The webhook instead requires the configured `X-Telegram-Bot-Api-Secret-Token` header. Routes below `/master` are restricted to the authenticated master's Telegram ID. Clients choose a master before viewing that master's calendar.
 
 | Method | Route | Purpose |
 | --- | --- | --- |
 | `GET` | `/health` | Check that the server is available |
 | `POST` | `/webhook` | Receive Telegram bot updates using the configured webhook secret |
+| `POST` | `/cron/reminders` | Send due 24-hour reminders (requires `Authorization: Bearer <CRON_SECRET>`) |
 | `GET` | `/role` | Read the current role and role-switching permission |
 | `GET` | `/slots/masters` | List masters available for booking |
 | `GET` | `/slots/availability/:masterId/:year/:month` | Get free slots for a master's month |
@@ -108,7 +122,7 @@ Every route except `/`, `/health`, and `/webhook` expects Telegram authenticatio
 
 A slot-creation request looks like this:
 
-Clients can cancel through `/slots/:id/cancel` in the Mini App.
+Clients can cancel through `/slots/:id/cancel` in the Mini App or with the button in the bot's messages. Both refuse to cancel an appointment that has already started.
 
 ```json
 {
@@ -133,4 +147,4 @@ Clients can cancel through `/slots/:id/cancel` in the Mini App.
 
 ## Deployment notes
 
-The frontend is ready for Vercel: [frontend/vercel.json](frontend/vercel.json) sends SPA routes back to `index.html`. Before publishing, point `VITE_BACKEND_URL` at the public API, allow the frontend's URL in [backend/src/index.ts](backend/src/index.ts), and provide the production environment values to the backend. The Telegram bot's `/start` handler in [backend/src/telegram/handlers.ts](backend/src/telegram/handlers.ts) should point to the deployed frontend URL.
+The frontend is ready for Vercel: [frontend/vercel.json](frontend/vercel.json) sends SPA routes back to `index.html`. Before publishing, point `VITE_BACKEND_URL` at the public API and set `FRONTEND_URL` on the backend to the deployed frontend URL, along with the other production environment values. All bot texts are in [backend/src/telegram/texts.ts](backend/src/telegram/texts.ts).

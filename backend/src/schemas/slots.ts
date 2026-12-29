@@ -29,6 +29,8 @@ export const SlotSchema = z.object({
   userId: z.number().nullable(), // Telegram client ID
   userName: z.string().nullable(), // Telegram client username
   userNickname: z.string().nullable(), // Telegram client nickname
+  // ISO time when the 24-hour reminder was sent (or marked as not needed); null until then
+  reminderSentAt: z.string().nullable().optional(),
 });
 
 export const BookSlotSchema = z.object({

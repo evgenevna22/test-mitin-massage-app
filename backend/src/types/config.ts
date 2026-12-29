@@ -12,6 +12,9 @@ const EnvSchema = z
     FIREBASE_PROJECT_ID: z.string(),
     FIREBASE_CLIENT_EMAIL: z.string(),
     FIREBASE_PRIVATE_KEY: z.string(),
+    FRONTEND_URL: z.url().default('https://test-mitin-massage-app.vercel.app'),
+    CORS_ORIGINS: z.string().optional(),
+    CRON_SECRET: z.string().min(1).optional(),
   })
   .transform((env) => {
     const masterTelegramIds = env.MASTER_TELEGRAM_IDS
@@ -26,9 +29,22 @@ const EnvSchema = z
         ? []
         : [String(env.MASTER_TELEGRAM_ID)];
 
+    const frontendUrl = env.FRONTEND_URL.replace(/\/+$/, '');
+    const extraCorsOrigins = env.CORS_ORIGINS
+      ? env.CORS_ORIGINS.split(',')
+          .map((origin) => origin.trim())
+          .filter(Boolean)
+      : [];
+    const devCorsOrigins =
+      env.NODE_ENV === 'development' ? ['http://localhost:5173'] : [];
+
     return {
       ...env,
       MASTER_TELEGRAM_IDS: masterTelegramIds,
+      FRONTEND_URL: frontendUrl,
+      CORS_ORIGINS: Array.from(
+        new Set([frontendUrl, ...devCorsOrigins, ...extraCorsOrigins])
+      ),
     };
   })
   .refine((env) => env.MASTER_TELEGRAM_IDS.length > 0, {

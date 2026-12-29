@@ -8,6 +8,7 @@ import roleRender from './routes/role';
 import { config } from './types/config';
 import { registerBotHandlers } from './telegram/handlers';
 import { bot } from './telegram/bot';
+import { sendDueBookingReminders } from './services/booking-reminders';
 
 registerBotHandlers();
 
@@ -16,11 +17,7 @@ const app = express();
 app.use(express.json());
 app.use(
   cors({
-    origin: [
-      'http://localhost:5173',
-      'http://192.168.1.122:5173',
-      'https://test-mitin-massage-app.vercel.app',
-    ],
+    origin: config.CORS_ORIGINS,
   })
 );
 app.use('/slots', slotsRender);
@@ -48,6 +45,25 @@ app.post('/webhook', (req, res) => {
 
   bot.processUpdate(req.body);
   res.sendStatus(200);
+});
+
+// Called by an external scheduler (see README) to send 24-hour booking reminders.
+app.post('/cron/reminders', async (req, res) => {
+  const expectedSecret = config.CRON_SECRET;
+  const providedSecret = req.get('Authorization');
+
+  if (!expectedSecret || providedSecret !== `Bearer ${expectedSecret}`) {
+    res.sendStatus(401);
+    return;
+  }
+
+  try {
+    const result = await sendDueBookingReminders();
+    res.json(result);
+  } catch (error) {
+    console.error('Failed to send booking reminders:', error);
+    res.status(500).json({ error: 'Failed to send booking reminders' });
+  }
 });
 
 const PORT = process.env.PORT || 2222;

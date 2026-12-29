@@ -11,6 +11,8 @@ import {
 } from '../../schemas';
 import { TelegramService } from '../../telegram';
 import { buildSlotWrites, saveSlotWrites } from '../../services/master-slots';
+import { getInitialReminderSentAt } from '../../services/booking-reminders';
+import { botTexts } from '../../telegram/texts';
 
 const router = Router();
 
@@ -83,6 +85,7 @@ router.post('/slots/reschedule', async (req: Request, res: Response) => {
         userId: source.userId,
         userName: source.userName,
         userNickname: source.userNickname,
+        reminderSentAt: getInitialReminderSentAt(target.date, target.time),
       });
 
       transaction.update(sourceRef, {
@@ -94,6 +97,7 @@ router.post('/slots/reschedule', async (req: Request, res: Response) => {
         userId: null,
         userName: null,
         userNickname: null,
+        reminderSentAt: null,
       });
 
       return {
@@ -107,7 +111,7 @@ router.post('/slots/reschedule', async (req: Request, res: Response) => {
     if (movedBooking.userId) {
       void TelegramService.sendClientNotification(
         movedBooking.userId,
-        `Your booking was rescheduled to ${movedBooking.date} at ${movedBooking.time}.`
+        botTexts.clientRescheduled(movedBooking.date, movedBooking.time)
       ).catch((error: ZodError) =>
         console.error('Failed to notify client about reschedule:', error)
       );
@@ -177,18 +181,18 @@ router.delete('/slots/:id', async (req: Request, res: Response) => {
     }
 
     if (result.slot.status === 'booked' && result.slot.userId) {
-      const username = result.slot.userNickname
-        ? `@${result.slot.userNickname}`
-        : (result.slot.userName ?? 'client');
-
       const notifications = await Promise.allSettled([
         TelegramService.sendMasterNotification(
           masterId,
-          `Booking for ${username} on ${result.slot.date} at ${result.slot.time} was deleted.`
+          botTexts.masterBookingDeleted(
+            result.slot.date,
+            result.slot.time,
+            result.slot
+          )
         ),
         TelegramService.sendClientNotification(
           result.slot.userId,
-          `Your booking on ${result.slot.date} at ${result.slot.time} was cancelled by the master.`
+          botTexts.clientCancelledByMaster(result.slot.date, result.slot.time)
         ),
       ]);
 
@@ -272,6 +276,7 @@ router.post('/slots/manual-booking', async (req: Request, res: Response) => {
           userId,
           userName,
           userNickname: null,
+          reminderSentAt: getInitialReminderSentAt(date, time),
         };
 
         transaction.update(slotRef, booking);
@@ -288,11 +293,11 @@ router.post('/slots/manual-booking', async (req: Request, res: Response) => {
     const notifications = await Promise.allSettled([
       TelegramService.sendClientNotification(
         userId,
-        `A massage appointment has been booked for ${date} at ${time}.`
+        botTexts.clientManualBooked(date, time)
       ),
       TelegramService.sendMasterNotification(
         masterId,
-        `Manual booking created for Telegram user @${userName} on ${date} at ${time}.`
+        botTexts.masterManualBooked(date, time, { userName })
       ),
     ]);
 
