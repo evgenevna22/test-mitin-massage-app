@@ -1,3 +1,4 @@
+import type { DocumentReference } from 'firebase-admin/firestore';
 import { db } from '../firebase';
 import {
   getHourInMs,
@@ -38,6 +39,29 @@ export const getInitialReminderSentAt = (
   time: string,
   now = new Date()
 ) => (isWithinReminderWindow({ date, time }, now) ? now.toISOString() : null);
+
+// Telegram answers 400 (chat not found) or 403 (bot blocked) for chats that will never accept the message.
+const isPermanentTelegramError = (error: unknown) => {
+  const statusCode = (
+    error as { response?: { statusCode?: number } } | undefined
+  )?.response?.statusCode;
+
+  return statusCode === 400 || statusCode === 403;
+};
+
+// Clears this run's claim after a temporary failure (network, rate limit, Telegram outage),
+// unless the booking changed in the meantime, so the next run tries again.
+const releaseReminderClaim = async (
+  slotReference: DocumentReference,
+  claimedAt: string
+) =>
+  db.runTransaction(async (transaction) => {
+    const document = await transaction.get(slotReference);
+
+    if (document.exists && document.get('reminderSentAt') === claimedAt) {
+      transaction.update(slotReference, { reminderSentAt: null });
+    }
+  });
 
 export type ReminderRunResult = {
   checked: number;
@@ -118,12 +142,28 @@ export const sendDueBookingReminders = async (
       );
       result.sent += 1;
     } catch (error) {
-      // The slot stays marked, so a client who blocked the bot is not retried every run.
+      result.failed += 1;
+
+      if (isPermanentTelegramError(error)) {
+        // The client blocked the bot or the chat is gone: keep the mark so it isn't retried every run.
+        console.error(
+          `Reminder for slot ${claimedSlot.id} can't be delivered:`,
+          error
+        );
+        continue;
+      }
+
       console.error(
-        `Failed to send reminder for slot ${claimedSlot.id}:`,
+        `Failed to send reminder for slot ${claimedSlot.id}, will retry:`,
         error
       );
-      result.failed += 1;
+      await releaseReminderClaim(slotReference, now.toISOString()).catch(
+        (releaseError) =>
+          console.error(
+            `Failed to release reminder claim for slot ${claimedSlot.id}:`,
+            releaseError
+          )
+      );
     }
   }
 
