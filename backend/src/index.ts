@@ -8,6 +8,7 @@ import roleRender from './routes/role';
 import { config } from './types/config';
 import { registerBotHandlers } from './telegram/handlers';
 import { bot } from './telegram/bot';
+import { startBookingReminderScheduler } from './services/booking-reminders';
 
 registerBotHandlers();
 
@@ -16,11 +17,7 @@ const app = express();
 app.use(express.json());
 app.use(
   cors({
-    origin: [
-      'http://localhost:5173',
-      'http://192.168.1.122:5173',
-      'https://test-mitin-massage-app.vercel.app',
-    ],
+    origin: config.CORS_ORIGINS,
   })
 );
 app.use('/slots', slotsRender);
@@ -53,4 +50,8 @@ app.post('/webhook', (req, res) => {
 const PORT = process.env.PORT || 2222;
 app.listen(PORT, () => {
   console.log(`Server is processing on ${PORT} port`);
+
+  if (config.BOOKING_REMINDERS_ENABLED) {
+    startBookingReminderScheduler();
+  }
 });

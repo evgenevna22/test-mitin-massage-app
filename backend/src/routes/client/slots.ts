@@ -13,6 +13,8 @@ import {
 import { TelegramService } from '../../telegram';
 import { config } from '../../types/config';
 import { cancelClientBooking } from '../../services/client-booking';
+import { getInitialReminderSentAt } from '../../services/booking-reminders';
+import { botTexts } from '../../telegram/texts';
 import {
   MIN_IN_SEC,
   NEXT_AVAILABLE_SLOTS_LEAD_TIME_IN_MINUTES,
@@ -263,6 +265,10 @@ router.put('/:id/book', async (req: Request, res: Response) => {
         userId: req.telegramUser.id,
         userName: req.telegramUser.first_name,
         userNickname: req.telegramUser.username ?? null,
+        reminderSentAt: getInitialReminderSentAt(
+          currentSlot.date,
+          currentSlot.time
+        ),
       });
 
       return {
@@ -278,15 +284,28 @@ router.put('/:id/book', async (req: Request, res: Response) => {
 
     const slot = result.slot;
 
-    TelegramService.sendMasterNotification(
-      slot.masterId,
-      `The slot on ${slot.date} was booked by '@${req.telegramUser.username}'`
-    );
-
-    TelegramService.sendClientBookingNotification(
-      req.telegramUser.id,
-      id,
-      `You successfully booked the slot on ${slot.date} at ${slot.time}.`
+    void Promise.allSettled([
+      TelegramService.sendMasterNotification(
+        slot.masterId,
+        botTexts.masterBooked(slot.date, slot.time, {
+          userName: req.telegramUser.first_name,
+          userNickname: req.telegramUser.username,
+        })
+      ),
+      TelegramService.sendClientBookingNotification(
+        req.telegramUser.id,
+        id,
+        botTexts.clientBooked(slot.date, slot.time)
+      ),
+    ]).then((notifications) =>
+      notifications.forEach((notification) => {
+        if (notification.status === 'rejected') {
+          console.error(
+            'Failed to send booking notification:',
+            notification.reason
+          );
+        }
+      })
     );
 
     res.json({ success: true });

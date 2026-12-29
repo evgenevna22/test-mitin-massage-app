@@ -1,4 +1,7 @@
 import { bot } from './bot';
+import { botTexts } from './texts';
+
+export const CANCEL_BOOKING_CALLBACK_PREFIX = 'cancel_booking:';
 
 export class TelegramService {
   static sendMasterNotification = async (masterId: string, text: string) => {
@@ -19,8 +22,8 @@ export class TelegramService {
         inline_keyboard: [
           [
             {
-              text: 'Cancel booking',
-              callback_data: `cancel_booking:${slotId}`,
+              text: botTexts.cancelBookingButton,
+              callback_data: `${CANCEL_BOOKING_CALLBACK_PREFIX}${slotId}`,
             },
           ],
         ],
