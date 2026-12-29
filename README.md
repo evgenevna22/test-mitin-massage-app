@@ -146,6 +146,10 @@ Clients can cancel through `/slots/:id/cancel` in the Mini App or with the butto
 | `backend` | `pnpm build` | Compile TypeScript into `dist/` |
 | `backend` | `pnpm start` | Run the compiled server |
 
+## Continuous integration
+
+[.github/workflows/ci.yml](.github/workflows/ci.yml) runs on every pull request and on pushes to `main`: it installs dependencies with `pnpm install --frozen-lockfile`, builds the backend, and typechecks and builds the frontend.
+
 ## Deployment notes
 
 The frontend is ready for Vercel: [frontend/vercel.json](frontend/vercel.json) sends SPA routes back to `index.html`. Before publishing, point `VITE_BACKEND_URL` at the public API and set `FRONTEND_URL` on the backend to the deployed frontend URL, along with the other production environment values. All bot texts are in [backend/src/telegram/texts.ts](backend/src/telegram/texts.ts).
