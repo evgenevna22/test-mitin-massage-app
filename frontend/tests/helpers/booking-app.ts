@@ -23,8 +23,8 @@ const createBookingRouter = () =>
     routes: [
       { path: '/client', name: 'ClientHome', component: ClientHomeStub },
       {
+        // The app also names this parent route, which only makes Vue Router warn; nothing uses the name.
         path: '/client/booking',
-        name: 'ClientBookingFlow',
         component: BookingLayout,
         children: [
           { path: '', redirect: { name: 'ClientBookingMassageType' } },
