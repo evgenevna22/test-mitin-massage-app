@@ -55,6 +55,7 @@ declare global {
       hide(): void;
     };
     sendData(data: string): void;
+    openLink?(url: string, options?: { try_instant_view?: boolean }): void;
   }
 
   interface Window {
