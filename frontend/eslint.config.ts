@@ -11,7 +11,7 @@ export default typescriptEslint.config(
   ...typescriptEslint.configs.recommended,
   ...eslintPluginVue.configs['flat/essential'],
   {
-    files: ['src/**/*.{ts,vue}'],
+    files: ['src/**/*.{ts,vue}', 'tests/**/*.ts'],
     languageOptions: {
       globals: globals.browser,
       parserOptions: {
