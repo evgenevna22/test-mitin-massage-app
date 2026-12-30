@@ -1,6 +1,9 @@
 import { createHmac } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { verifyTelegramInitData } from '../src/middleware/telegram-init-data';
+import {
+  isSameSignature,
+  verifyTelegramInitData,
+} from '../src/middleware/telegram-init-data';
 
 const BOT_TOKEN = '123456:test-token';
 const NOW = 1_800_000_000;
@@ -67,5 +70,28 @@ describe('Telegram Mini App sign-in check', () => {
       valid: false,
       message: 'authDate is empty',
     });
+  });
+
+  it('rejects a hash of the wrong length instead of throwing', () => {
+    const params = new URLSearchParams(signInitData(validFields()));
+    params.set('hash', params.get('hash')!.slice(0, 10));
+
+    expect(verifyTelegramInitData(params.toString(), BOT_TOKEN, NOW)).toEqual({
+      valid: false,
+      message: 'There is no user data',
+    });
+  });
+});
+
+describe('signature comparison', () => {
+  it('matches only identical signatures', () => {
+    expect(isSameSignature('a1b2c3', 'a1b2c3')).toBe(true);
+    expect(isSameSignature('a1b2c3', 'a1b2c4')).toBe(false);
+  });
+
+  it('returns false for different lengths, including multi-byte characters', () => {
+    expect(isSameSignature('a1b2c3', 'a1b2')).toBe(false);
+    expect(isSameSignature('a1b2c3', '')).toBe(false);
+    expect(isSameSignature('a1b2c3', 'a1b2cё')).toBe(false);
   });
 });
