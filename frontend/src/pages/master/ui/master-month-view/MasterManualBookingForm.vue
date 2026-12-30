@@ -84,9 +84,11 @@
 
 <script setup lang="ts">
 import { reactive, ref } from 'vue';
+import axios from 'axios';
 import { MasterSlotsApi } from '@/pages/master/api/master-slots';
 import { useNotifications } from '@/shared/api';
 import type { SlotDTO } from '@/pages/master/model/slot';
+import type { BackendError } from '@/shared/model';
 
 const props = defineProps<{ visible: boolean; bookingSlot: SlotDTO }>();
 
@@ -127,7 +129,8 @@ const fields = reactive({
 const handleSubmitForm = async () => {
   const userId = Number(fields.userId.value);
 
-  if (userId <= 0) {
+  // Number('abc') is NaN, which is not <= 0, so integers are checked explicitly.
+  if (!Number.isInteger(userId) || userId <= 0) {
     errorMessage.value = 'Enter a valid Telegram user ID';
     return;
   }
@@ -149,8 +152,11 @@ const handleSubmitForm = async () => {
 
     emit('saved');
   } catch (error) {
-    errorMessage.value =
-      error instanceof Error ? error.message : 'Failed to create booking';
+    errorMessage.value = axios.isAxiosError<BackendError>(error)
+      ? (error.response?.data?.error ?? 'Failed to create booking')
+      : error instanceof Error
+        ? error.message
+        : 'Failed to create booking';
   } finally {
     isFormSubmitting.value = false;
   }

@@ -36,7 +36,7 @@ jobs:
       - run: pnpm build
 
   frontend:
-    name: Frontend typecheck and build
+    name: Frontend typecheck, tests and build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -56,4 +56,5 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
+      - run: pnpm test
       - run: pnpm build
