@@ -1,3 +1,6 @@
 # Ignore artifacts:
 build
+dist
 coverage
+# Generated files:
+pnpm-lock.yaml

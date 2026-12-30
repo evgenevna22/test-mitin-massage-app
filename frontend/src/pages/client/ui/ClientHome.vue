@@ -96,10 +96,10 @@ onMounted(async () => {
 
 .location-section__title,
 .project-section__title {
-	width: 100%;
-	height: 100px;
-	object-fit: cover;
-	object-position: 50% 24%;
+  width: 100%;
+  height: 100px;
+  object-fit: cover;
+  object-position: 50% 24%;
 }
 
 .location-section__title {

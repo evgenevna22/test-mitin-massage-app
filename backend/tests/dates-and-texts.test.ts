@@ -48,9 +48,9 @@ describe('bot texts', () => {
   });
 
   it('names a client by nickname, then name, then a fallback', () => {
-    expect(formatClient({ userName: 'Anna', userNickname: 'anna_client' })).toBe(
-      '@anna_client'
-    );
+    expect(
+      formatClient({ userName: 'Anna', userNickname: 'anna_client' })
+    ).toBe('@anna_client');
     expect(formatClient({ userName: 'Anna', userNickname: null })).toBe('Anna');
     expect(formatClient({})).toBe('клиент');
   });

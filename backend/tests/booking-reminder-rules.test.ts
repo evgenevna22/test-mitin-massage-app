@@ -37,7 +37,10 @@ describe('which bookings get a 24-hour reminder', () => {
   it('does not remind twice', () => {
     expect(
       isDueForReminder(
-        { ...booking('2027-03-12', '18:00'), reminderSentAt: '2027-03-11T18:00:00.000Z' },
+        {
+          ...booking('2027-03-12', '18:00'),
+          reminderSentAt: '2027-03-11T18:00:00.000Z',
+        },
         NOW
       )
     ).toBe(false);
@@ -45,7 +48,10 @@ describe('which bookings get a 24-hour reminder', () => {
 
   it('skips free slots and slots without a client', () => {
     expect(
-      isDueForReminder({ ...booking('2027-03-12', '18:00'), status: 'free' }, NOW)
+      isDueForReminder(
+        { ...booking('2027-03-12', '18:00'), status: 'free' },
+        NOW
+      )
     ).toBe(false);
     expect(
       isDueForReminder({ ...booking('2027-03-12', '18:00'), userId: null }, NOW)
@@ -57,16 +63,25 @@ describe('which bookings get a 24-hour reminder', () => {
     const beforeSwitch = new Date('2027-03-27T11:00:00Z');
 
     // Only 23 hours pass until 12:00 on March 28, so it is due.
-    expect(isWithinReminderWindow({ date: '2027-03-28', time: '12:00' }, beforeSwitch)).toBe(
-      true
-    );
+    expect(
+      isWithinReminderWindow(
+        { date: '2027-03-28', time: '12:00' },
+        beforeSwitch
+      )
+    ).toBe(true);
     // 13:00 on March 28 is exactly 24 hours later.
-    expect(isWithinReminderWindow({ date: '2027-03-28', time: '13:00' }, beforeSwitch)).toBe(
-      true
-    );
-    expect(isWithinReminderWindow({ date: '2027-03-28', time: '13:01' }, beforeSwitch)).toBe(
-      false
-    );
+    expect(
+      isWithinReminderWindow(
+        { date: '2027-03-28', time: '13:00' },
+        beforeSwitch
+      )
+    ).toBe(true);
+    expect(
+      isWithinReminderWindow(
+        { date: '2027-03-28', time: '13:01' },
+        beforeSwitch
+      )
+    ).toBe(false);
   });
 });
 
@@ -89,7 +104,9 @@ describe('reminder query range', () => {
 
 describe('marking a new booking as reminded', () => {
   it('marks a booking made less than 24 hours ahead, so no second message follows', () => {
-    expect(getInitialReminderSentAt('2027-03-12', '18:00', NOW)).toBe(NOW.toISOString());
+    expect(getInitialReminderSentAt('2027-03-12', '18:00', NOW)).toBe(
+      NOW.toISOString()
+    );
   });
 
   it('leaves a booking further ahead for the reminder run', () => {
@@ -99,13 +116,21 @@ describe('marking a new booking as reminded', () => {
 
 describe('Telegram errors', () => {
   it('treats a blocked bot or a missing chat as permanent', () => {
-    expect(isPermanentTelegramError({ response: { statusCode: 403 } })).toBe(true);
-    expect(isPermanentTelegramError({ response: { statusCode: 400 } })).toBe(true);
+    expect(isPermanentTelegramError({ response: { statusCode: 403 } })).toBe(
+      true
+    );
+    expect(isPermanentTelegramError({ response: { statusCode: 400 } })).toBe(
+      true
+    );
   });
 
   it('retries rate limits, outages and network errors', () => {
-    expect(isPermanentTelegramError({ response: { statusCode: 429 } })).toBe(false);
-    expect(isPermanentTelegramError({ response: { statusCode: 502 } })).toBe(false);
+    expect(isPermanentTelegramError({ response: { statusCode: 429 } })).toBe(
+      false
+    );
+    expect(isPermanentTelegramError({ response: { statusCode: 502 } })).toBe(
+      false
+    );
     expect(isPermanentTelegramError(new Error('ETIMEDOUT'))).toBe(false);
     expect(isPermanentTelegramError(undefined)).toBe(false);
   });

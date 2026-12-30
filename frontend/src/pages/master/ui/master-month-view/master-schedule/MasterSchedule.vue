@@ -4,7 +4,7 @@
     <span v-if="!slotsBySelectedDate.length">No working slots</span>
 
     <template v-else>
-      <div class="card" v-for="slot in slotsBySelectedDate" :key="slot.id">
+      <div v-for="slot in slotsBySelectedDate" :key="slot.id" class="card">
         <MasterBookingsCard
           :upcoming-slot="slot"
           :is-editing-mode="isEditingMode"

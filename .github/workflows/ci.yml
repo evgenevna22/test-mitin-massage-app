@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   backend:
-    name: Backend typecheck, tests and build
+    name: Backend lint, format, typecheck, tests and build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -33,12 +33,14 @@ jobs:
           cache-dependency-path: backend/pnpm-lock.yaml
 
       - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm format:check
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
 
   frontend:
-    name: Frontend typecheck and build
+    name: Frontend lint, format, typecheck, tests and build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -57,5 +59,8 @@ jobs:
           cache-dependency-path: frontend/pnpm-lock.yaml
 
       - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm format:check
       - run: pnpm typecheck
+      - run: pnpm test
       - run: pnpm build

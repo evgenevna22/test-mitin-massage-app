@@ -7,6 +7,8 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "typecheck": "tsc -p tsconfig.test.json",
+    "lint": "eslint . --max-warnings 0",
+    "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
     "start": "node dist/index.js",
@@ -26,14 +28,18 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/cors": "^2.8.19",
     "@types/dotenv": "^8.2.3",
     "@types/express": "^5.0.6",
     "@types/node": "^25.9.2",
     "@types/node-telegram-bot-api": "^0.64.14",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
     "prettier": "3.8.3",
     "tsx": "^4.22.4",
     "typescript": "^6.0.3",
+    "typescript-eslint": "^8.79.0",
     "vitest": "^5.1.2"
   }
 }

@@ -42,7 +42,6 @@ const {
 
 const { selectedDates, visibleMonth, selectDates, handleMonthChange } =
   useMonthNavigation(loadMonthData);
-
 </script>
 
 <style lang="scss" scoped>

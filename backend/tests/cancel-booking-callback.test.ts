@@ -33,7 +33,9 @@ describe('the bot cancel button', () => {
 
   it('tells the client why the booking was not cancelled', () => {
     expect(getCancelFailureText('not_found')).toBe(botTexts.cancelAlreadyFree);
-    expect(getCancelFailureText('already_free')).toBe(botTexts.cancelAlreadyFree);
+    expect(getCancelFailureText('already_free')).toBe(
+      botTexts.cancelAlreadyFree
+    );
     expect(getCancelFailureText('forbidden')).toBe(botTexts.cancelForbidden);
     expect(getCancelFailureText('already_started')).toBe(
       botTexts.cancelAlreadyStarted

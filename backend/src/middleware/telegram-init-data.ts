@@ -1,6 +1,6 @@
 // Checks the Mini App's initData signature without Express, so it can be unit tested.
 // https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app
-import { createHmac } from 'node:crypto';
+import { createHmac, timingSafeEqual } from 'node:crypto';
 
 export type TelegramUser = Express.Request['telegramUser'];
 
@@ -21,10 +21,27 @@ export const buildInitDataCheckString = (params: URLSearchParams) =>
     .map(([key, value]) => `${key}=${value}`)
     .join('\n');
 
-export const signInitDataCheckString = (checkString: string, botToken: string) => {
-  const secretKey = createHmac('sha256', 'WebAppData').update(botToken).digest();
+export const signInitDataCheckString = (
+  checkString: string,
+  botToken: string
+) => {
+  const secretKey = createHmac('sha256', 'WebAppData')
+    .update(botToken)
+    .digest();
 
   return createHmac('sha256', secretKey).update(checkString).digest('hex');
+};
+
+/**
+ * Compares two hex signatures in constant time, so the response time
+ * doesn't reveal how many leading characters of a forged hash were right.
+ */
+export const isSameSignature = (expectedHex: string, actualHex: string) => {
+  const expected = Buffer.from(expectedHex, 'utf8');
+  const actual = Buffer.from(actualHex, 'utf8');
+
+  // timingSafeEqual throws on buffers of different length.
+  return expected.length === actual.length && timingSafeEqual(expected, actual);
 };
 
 export const verifyTelegramInitData = (
@@ -57,7 +74,7 @@ export const verifyTelegramInitData = (
     botToken
   );
 
-  if (expectedHash !== hash) {
+  if (!isSameSignature(expectedHash, hash)) {
     return { valid: false, message: NO_USER_DATA_MESSAGE };
   }
 

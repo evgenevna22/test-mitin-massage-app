@@ -17,18 +17,24 @@ const bookedSlot = {
 
 describe('booking a slot', () => {
   it('allows a free slot', () => {
-    expect(getBookingFailure({ status: 'free', time: '10:00' }, false)).toBeNull();
+    expect(
+      getBookingFailure({ status: 'free', time: '10:00' }, false)
+    ).toBeNull();
   });
 
   it('rejects a slot that is already booked', () => {
-    expect(getBookingFailure({ status: 'booked', time: '10:00' }, false)).toEqual({
+    expect(
+      getBookingFailure({ status: 'booked', time: '10:00' }, false)
+    ).toEqual({
       status: 409,
       message: 'Slot is already booked',
     });
   });
 
   it('allows a 90-minute massage only at 20:30', () => {
-    expect(getBookingFailure({ status: 'free', time: '20:30' }, true)).toBeNull();
+    expect(
+      getBookingFailure({ status: 'free', time: '20:30' }, true)
+    ).toBeNull();
     expect(getBookingFailure({ status: 'free', time: '18:00' }, true)).toEqual({
       status: 400,
       message: '90-minute massages are available only at 20:30',
@@ -36,9 +42,9 @@ describe('booking a slot', () => {
   });
 
   it('reports a taken slot before the 90-minute rule', () => {
-    expect(getBookingFailure({ status: 'booked', time: '18:00' }, true)?.status).toBe(
-      409
-    );
+    expect(
+      getBookingFailure({ status: 'booked', time: '18:00' }, true)?.status
+    ).toBe(409);
   });
 });
 
@@ -46,7 +52,9 @@ describe('cancelling a booking', () => {
   const minuteBefore = new Date(SLOT_START.getTime() - 60_000);
 
   it('allows the owner to cancel before the start', () => {
-    expect(getCancelBookingFailure(bookedSlot, CLIENT_ID, minuteBefore)).toBeNull();
+    expect(
+      getCancelBookingFailure(bookedSlot, CLIENT_ID, minuteBefore)
+    ).toBeNull();
   });
 
   it("does not let a client cancel someone else's booking", () => {
@@ -67,12 +75,18 @@ describe('cancelling a booking', () => {
   });
 
   it('does not cancel a booking that has started, in studio time', () => {
-    expect(getCancelBookingFailure(bookedSlot, CLIENT_ID, SLOT_START)).toMatchObject({
+    expect(
+      getCancelBookingFailure(bookedSlot, CLIENT_ID, SLOT_START)
+    ).toMatchObject({
       status: 409,
       reason: 'already_started',
     });
     expect(
-      getCancelBookingFailure(bookedSlot, CLIENT_ID, new Date('2027-03-13T00:00:00Z'))
+      getCancelBookingFailure(
+        bookedSlot,
+        CLIENT_ID,
+        new Date('2027-03-13T00:00:00Z')
+      )
     ).toMatchObject({ reason: 'already_started' });
   });
 
@@ -81,10 +95,18 @@ describe('cancelling a booking', () => {
     const summerSlot = { ...bookedSlot, date: '2027-04-12' };
 
     expect(
-      getCancelBookingFailure(summerSlot, CLIENT_ID, new Date('2027-04-12T07:59:00Z'))
+      getCancelBookingFailure(
+        summerSlot,
+        CLIENT_ID,
+        new Date('2027-04-12T07:59:00Z')
+      )
     ).toBeNull();
     expect(
-      getCancelBookingFailure(summerSlot, CLIENT_ID, new Date('2027-04-12T08:00:00Z'))
+      getCancelBookingFailure(
+        summerSlot,
+        CLIENT_ID,
+        new Date('2027-04-12T08:00:00Z')
+      )
     ).toMatchObject({ reason: 'already_started' });
   });
 });

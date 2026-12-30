@@ -25,7 +25,7 @@
       "@/*": ["./src/*"],
       "@shared/ui": ["./src/shared/components"],
       "@shared/api": ["./src/shared/api"],
-      "@shared/lib": ["./src/shared/lib"],
+      "@shared/lib": ["./src/shared/lib"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue"]

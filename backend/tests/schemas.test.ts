@@ -26,20 +26,27 @@ describe('date and time formats', () => {
 describe('client booking request', () => {
   it('needs a massage type and trims the text', () => {
     expect(
-      BookSlotSchema.parse({ massageType: '  classic massage ', comment: ' hi ' })
+      BookSlotSchema.parse({
+        massageType: '  classic massage ',
+        comment: ' hi ',
+      })
     ).toEqual({
       massageType: 'classic massage',
       comment: 'hi',
       is90MinuteMassage: false,
     });
-    expect(BookSlotSchema.safeParse({ massageType: '   ' }).success).toBe(false);
+    expect(BookSlotSchema.safeParse({ massageType: '   ' }).success).toBe(
+      false
+    );
     expect(BookSlotSchema.safeParse({}).success).toBe(false);
   });
 
   it('limits the comment to 500 characters', () => {
     expect(
-      BookSlotSchema.safeParse({ massageType: 'relax', comment: 'a'.repeat(501) })
-        .success
+      BookSlotSchema.safeParse({
+        massageType: 'relax',
+        comment: 'a'.repeat(501),
+      }).success
     ).toBe(false);
   });
 });
@@ -49,8 +56,10 @@ describe('master working hours request', () => {
 
   it('accepts a range of at least one hour', () => {
     expect(
-      SlotPayloadSchema.safeParse({ dates, time: { start: '10:00', end: '11:00' } })
-        .success
+      SlotPayloadSchema.safeParse({
+        dates,
+        time: { start: '10:00', end: '11:00' },
+      }).success
     ).toBe(true);
   });
 
@@ -76,7 +85,9 @@ describe('master working hours request', () => {
   it('needs at least one valid date', () => {
     const time = { start: '10:00', end: '18:00' };
 
-    expect(SlotPayloadSchema.safeParse({ dates: [], time }).success).toBe(false);
+    expect(SlotPayloadSchema.safeParse({ dates: [], time }).success).toBe(
+      false
+    );
     expect(
       SlotPayloadSchema.safeParse({ dates: ['2027-02-30'], time }).success
     ).toBe(false);
@@ -97,14 +108,15 @@ describe('manual booking request', () => {
   });
 
   it.each([0, -1, 1.5])('rejects %s as a Telegram user ID', (userId) => {
-    expect(ManualBookingPayloadSchema.safeParse({ ...payload, userId }).success).toBe(
-      false
-    );
+    expect(
+      ManualBookingPayloadSchema.safeParse({ ...payload, userId }).success
+    ).toBe(false);
   });
 
   it('rejects a user ID sent as text', () => {
     expect(
-      ManualBookingPayloadSchema.safeParse({ ...payload, userId: '123456' }).success
+      ManualBookingPayloadSchema.safeParse({ ...payload, userId: '123456' })
+        .success
     ).toBe(false);
   });
 });

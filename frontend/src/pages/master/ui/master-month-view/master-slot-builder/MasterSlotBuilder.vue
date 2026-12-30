@@ -15,19 +15,19 @@
     <form class="form" @submit.prevent="handleSubmit">
       <label class="label" for="start"> Start time </label>
       <InputText
+        id="start"
         v-model="timeSlot.start"
         type="time"
         placeholder="00:00"
-        id="start"
         :invalid="!isTimeSlotsValid"
       />
 
       <label class="label" for="end"> End time </label>
       <InputText
+        id="end"
         v-model="timeSlot.end"
         type="time"
         placeholder="00:00"
-        id="end"
         :invalid="!isTimeSlotsValid"
       />
 
