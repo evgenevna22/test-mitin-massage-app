@@ -9,3 +9,5 @@ export const NEXT_AVAILABLE_SLOTS_LIMIT = 3;
 export const NEXT_AVAILABLE_SLOTS_LEAD_TIME_IN_MINUTES = 60;
 export const BOOKING_REMINDER_LEAD_TIME_IN_HOURS = 24;
 export const BOOKING_REMINDER_CHECK_INTERVAL_IN_MINS = 5;
+/** 90-minute massages can only be booked for the last slot of the day. */
+export const NINETY_MINUTE_SLOT_TIME = '20:30';

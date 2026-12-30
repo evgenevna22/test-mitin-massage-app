@@ -1,104 +1,18 @@
 import type { DocumentReference } from 'firebase-admin/firestore';
 import { db } from '../firebase';
+import { buildSlotId } from '../helpers';
+import type { DateSlot, Slot, SlotPayload } from '../types';
 import {
-  buildSlotId,
-  getMinutesFromTime,
-  getHourInMs,
-  getMinInMs,
-} from '../helpers';
-import type { DateSlot, Slot, SlotPayload, TimeSlot } from '../types';
-import { MIN_SLOT_GAP_IN_MINS } from '../consts';
+  createTimeSlots,
+  findSlotSpacingConflict,
+  type SlotConflict,
+} from './slot-schedule';
+
+export type { SlotConflict };
 
 type SlotWrite = {
   ref: DocumentReference;
   data: Omit<Slot, 'id'>;
-};
-
-export type SlotConflict = {
-  date: string;
-  candidate: string;
-  conflictingTime: string;
-};
-
-const findSlotSpacingConflict = (
-  date: string,
-  existingTimes: Set<string>,
-  candidateTimes: Set<string>
-): SlotConflict | null => {
-  const allTimes = new Set([...existingTimes, ...candidateTimes]);
-
-  for (const candidate of candidateTimes) {
-    if (existingTimes.has(candidate)) {
-      continue;
-    }
-
-    const candidateMinutes = getMinutesFromTime(candidate);
-    for (const existingTime of allTimes) {
-      if (existingTime === candidate) {
-        continue;
-      }
-
-      const gap = Math.abs(candidateMinutes - getMinutesFromTime(existingTime));
-      if (gap < MIN_SLOT_GAP_IN_MINS) {
-        return {
-          date,
-          candidate,
-          conflictingTime: existingTime,
-        };
-      }
-    }
-  }
-
-  return null;
-};
-
-const createTimeSlots = (
-  date: DateSlot,
-  timeRange: SlotPayload['time']
-): TimeSlot[] => {
-  const DEFAULT_DURATION_IN_HOUR = 1;
-  const DEFAULT_GAP_IN_MINS = 30;
-
-  const DEFAULT_DURATION_IN_MS = getHourInMs(DEFAULT_DURATION_IN_HOUR);
-  const DEFAULT_GAP_IN_MS = getMinInMs(DEFAULT_GAP_IN_MINS);
-
-  const [year, month, day] = date.split('-');
-  const [startHour, startMin] = timeRange.start.split(':').map(Number);
-  const [endHour, endMin] = timeRange.end.split(':').map(Number);
-
-  const dateSlot = new Date(
-    Number(year),
-    Number(month) - 1,
-    Number(day),
-    startHour,
-    startMin
-  );
-
-  const timeSlots: TimeSlot[] = [timeRange.start];
-
-  for (
-    let slot = { hour: startHour, min: startMin };
-    slot.hour < endHour || (slot.hour === endHour && slot.min <= endMin);
-  ) {
-    const nextSlotTime =
-      dateSlot.getTime() + DEFAULT_DURATION_IN_MS + DEFAULT_GAP_IN_MS;
-
-    dateSlot.setTime(nextSlotTime);
-    slot = {
-      hour: dateSlot.getHours(),
-      min: dateSlot.getMinutes(),
-    };
-
-    if (slot.hour > endHour) {
-      break;
-    }
-
-    timeSlots.push(
-      `${slot.hour.toString().padStart(2, '0')}:${slot.min.toString().padStart(2, '0')}`
-    );
-  }
-
-  return timeSlots;
 };
 
 // Generates the complete, deduplicated set of slot documents for a request.

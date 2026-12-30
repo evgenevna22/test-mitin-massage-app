@@ -1,53 +1,17 @@
 import type { DocumentReference } from 'firebase-admin/firestore';
 import { db } from '../firebase';
-import {
-  getHourInMs,
-  getMinInMs,
-  getStudioDateTime,
-  getStudioSlotStart,
-} from '../helpers';
+import { getMinInMs } from '../helpers';
 import { SlotSchema } from '../schemas';
 import { TelegramService } from '../telegram/service';
 import { botTexts } from '../telegram/texts';
+import { BOOKING_REMINDER_CHECK_INTERVAL_IN_MINS } from '../consts';
 import {
-  BOOKING_REMINDER_CHECK_INTERVAL_IN_MINS,
-  BOOKING_REMINDER_LEAD_TIME_IN_HOURS,
-} from '../consts';
-import type { Slot } from '../types';
+  getReminderDateRange,
+  isDueForReminder,
+  isPermanentTelegramError,
+} from './booking-reminder-rules';
 
-const REMINDER_LEAD_TIME_IN_MS = getHourInMs(
-  BOOKING_REMINDER_LEAD_TIME_IN_HOURS
-);
-
-const isWithinReminderWindow = (
-  slot: Pick<Slot, 'date' | 'time'>,
-  now: Date
-) => {
-  const timeUntilStart =
-    getStudioSlotStart(slot.date, slot.time).getTime() - now.getTime();
-
-  return timeUntilStart > 0 && timeUntilStart <= REMINDER_LEAD_TIME_IN_MS;
-};
-
-/**
- * Value for `reminderSentAt` when a booking is created or moved.
- * A booking made less than 24 hours ahead already got its confirmation,
- * so it is marked as reminded right away instead of getting a second message minutes later.
- */
-export const getInitialReminderSentAt = (
-  date: string,
-  time: string,
-  now = new Date()
-) => (isWithinReminderWindow({ date, time }, now) ? now.toISOString() : null);
-
-// Telegram answers 400 (chat not found) or 403 (bot blocked) for chats that will never accept the message.
-const isPermanentTelegramError = (error: unknown) => {
-  const statusCode = (
-    error as { response?: { statusCode?: number } } | undefined
-  )?.response?.statusCode;
-
-  return statusCode === 400 || statusCode === 403;
-};
+export { getInitialReminderSentAt } from './booking-reminder-rules';
 
 // Clears this run's claim after a temporary failure (network, rate limit, Telegram outage),
 // unless the booking changed in the meantime, so the next run tries again.
@@ -77,10 +41,7 @@ export type ReminderRunResult = {
 export const sendDueBookingReminders = async (
   now = new Date()
 ): Promise<ReminderRunResult> => {
-  const fromDate = getStudioDateTime(now).date;
-  const toDate = getStudioDateTime(
-    new Date(now.getTime() + REMINDER_LEAD_TIME_IN_MS)
-  ).date;
+  const { fromDate, toDate } = getReminderDateRange(now);
 
   // A date-only range uses Firestore's automatic single-field index; status is filtered here.
   const snapshot = await db
@@ -93,13 +54,7 @@ export const sendDueBookingReminders = async (
     .map((document) =>
       SlotSchema.parse({ id: document.id, ...document.data() })
     )
-    .filter(
-      (slot) =>
-        slot.status === 'booked' &&
-        slot.userId !== null &&
-        !slot.reminderSentAt &&
-        isWithinReminderWindow(slot, now)
-    );
+    .filter((slot) => isDueForReminder(slot, now));
 
   const result: ReminderRunResult = {
     checked: dueSlots.length,
@@ -117,12 +72,7 @@ export const sendDueBookingReminders = async (
       }
 
       const slot = SlotSchema.parse({ id: document.id, ...document.data() });
-      if (
-        slot.status !== 'booked' ||
-        slot.userId === null ||
-        slot.reminderSentAt ||
-        !isWithinReminderWindow(slot, now)
-      ) {
+      if (!isDueForReminder(slot, now)) {
         return null;
       }
 

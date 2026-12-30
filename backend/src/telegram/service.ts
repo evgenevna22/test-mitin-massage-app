@@ -1,7 +1,8 @@
 import { bot } from './bot';
 import { botTexts } from './texts';
+import { buildCancelBookingCallbackData } from './cancel-booking-callback';
 
-export const CANCEL_BOOKING_CALLBACK_PREFIX = 'cancel_booking:';
+export { CANCEL_BOOKING_CALLBACK_PREFIX } from './cancel-booking-callback';
 
 export class TelegramService {
   static sendMasterNotification = async (masterId: string, text: string) => {
@@ -23,7 +24,7 @@ export class TelegramService {
           [
             {
               text: botTexts.cancelBookingButton,
-              callback_data: `${CANCEL_BOOKING_CALLBACK_PREFIX}${slotId}`,
+              callback_data: buildCancelBookingCallbackData(slotId),
             },
           ],
         ],

@@ -13,6 +13,7 @@ import {
 import { TelegramService } from '../../telegram';
 import { config } from '../../types/config';
 import { cancelClientBooking } from '../../services/client-booking';
+import { getBookingFailure } from '../../services/booking-rules';
 import { getInitialReminderSentAt } from '../../services/booking-reminders';
 import { botTexts } from '../../telegram/texts';
 import {
@@ -237,23 +238,13 @@ router.put('/:id/book', async (req: Request, res: Response) => {
       }
 
       const currentSlot = slotDocument.data() as Slot;
-      if (currentSlot.status !== 'free') {
-        return {
-          success: false as const,
-          status: 409,
-          message: 'Slot is already booked',
-        };
-      }
+      const bookingFailure = getBookingFailure(
+        currentSlot,
+        bookingDetails.data.is90MinuteMassage
+      );
 
-      if (
-        bookingDetails.data.is90MinuteMassage &&
-        currentSlot.time !== '20:30'
-      ) {
-        return {
-          success: false as const,
-          status: 400,
-          message: '90-minute massages are available only at 20:30',
-        };
+      if (bookingFailure) {
+        return { success: false as const, ...bookingFailure };
       }
 
       transaction.update(slotReference, {
