@@ -1,18 +1,16 @@
 import { db } from '../firebase';
-import { getStudioSlotStart } from '../helpers';
 import { SlotSchema } from '../schemas';
 import type { Slot } from '../types';
+import {
+  getCancelBookingFailure,
+  type CancelBookingFailure,
+  type CancelBookingFailureReason,
+} from './booking-rules';
 
-export type CancelBookingFailureReason =
-  'not_found' | 'already_free' | 'forbidden' | 'already_started';
+export type { CancelBookingFailureReason };
 
 export type CancelBookingResult =
-  | {
-      success: false;
-      status: 404 | 403 | 409;
-      reason: CancelBookingFailureReason;
-      message: string;
-    }
+  | ({ success: false } & CancelBookingFailure)
   | {
       success: true;
       slot: Slot;
@@ -43,31 +41,10 @@ export const cancelClientBooking = async (
       ...slotDocument.data(),
     });
 
-    if (slot.status === 'free') {
-      return {
-        success: false,
-        status: 409,
-        reason: 'already_free',
-        message: 'Slot is already free',
-      };
-    }
+    const failure = getCancelBookingFailure(slot, clientId);
 
-    if (slot.userId !== clientId) {
-      return {
-        success: false,
-        status: 403,
-        reason: 'forbidden',
-        message: "Cancelling someone else's appointment is forbidden",
-      };
-    }
-
-    if (getStudioSlotStart(slot.date, slot.time).getTime() <= Date.now()) {
-      return {
-        success: false,
-        status: 409,
-        reason: 'already_started',
-        message: 'The appointment has already started',
-      };
+    if (failure) {
+      return { success: false, ...failure };
     }
 
     transaction.update(slotReference, {

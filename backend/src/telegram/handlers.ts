@@ -2,23 +2,13 @@ import type TelegramBot from 'node-telegram-bot-api';
 
 import { bot } from './bot';
 import { botTexts } from './texts';
-import { CANCEL_BOOKING_CALLBACK_PREFIX, TelegramService } from './service';
+import { TelegramService } from './service';
+import {
+  getCancelFailureText,
+  parseCancelBookingCallbackData,
+} from './cancel-booking-callback';
 import { config } from '../types/config';
 import { cancelClientBooking } from '../services/client-booking';
-
-const getCancelFailureText = (
-  reason: 'not_found' | 'already_free' | 'forbidden' | 'already_started'
-) => {
-  switch (reason) {
-    case 'not_found':
-    case 'already_free':
-      return botTexts.cancelAlreadyFree;
-    case 'forbidden':
-      return botTexts.cancelForbidden;
-    case 'already_started':
-      return botTexts.cancelAlreadyStarted;
-  }
-};
 
 // Removes the inline button so an outdated "Cancel" cannot be pressed again.
 const removeCancelButton = async (
@@ -113,13 +103,10 @@ export const registerBotHandlers = () => {
   });
 
   bot.on('callback_query', (query) => {
-    const data = query.data ?? '';
+    const slotId = parseCancelBookingCallbackData(query.data);
 
-    if (data.startsWith(CANCEL_BOOKING_CALLBACK_PREFIX)) {
-      void handleCancelBooking(
-        query,
-        data.slice(CANCEL_BOOKING_CALLBACK_PREFIX.length)
-      );
+    if (slotId) {
+      void handleCancelBooking(query, slotId);
       return;
     }
 
