@@ -1,0 +1,5 @@
+dist
+coverage
+# Generated files:
+pnpm-lock.yaml
+components.d.ts

@@ -1,7 +1,7 @@
 <template>
   <Card>
     <template #title>
-      <router-link to="/" custom v-slot="{ navigate }">
+      <router-link v-slot="{ navigate }" to="/" custom>
         <Button
           icon="pi pi-arrow-circle-left"
           aria-label="Back"

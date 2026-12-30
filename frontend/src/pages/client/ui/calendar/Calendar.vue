@@ -65,7 +65,7 @@
           <p class="eyebrow">AVAILABLE SESSIONS</p>
           <h2 id="schedule-title">{{ formattedSelectedDate }}</h2>
         </div>
-        <span class="slot-count" v-if="timeSlots.length">
+        <span v-if="timeSlots.length" class="slot-count">
           {{ timeSlots.length }} {{ timeSlots.length === 1 ? 'slot' : 'slots' }}
         </span>
       </div>

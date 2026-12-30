@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
+    "format:check": "prettier --check .",
     "typecheck": "vue-tsc --noEmit -p tsconfig.app.json && vue-tsc --noEmit -p tsconfig.vitest.json",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -31,6 +32,7 @@
     "@vue/test-utils": "^2.6.0",
     "@vue/tsconfig": "^0.9.1",
     "eslint": "^10.13.0",
+    "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-vue": "^10.11.1",
     "globals": "^17.7.0",
     "jiti": "^2.7.0",

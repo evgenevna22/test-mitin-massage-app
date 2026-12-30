@@ -1,9 +1,9 @@
 <template>
   <span class="copyable-text">
     <button
+      v-tooltip.focus="{ value: 'Copied', hideDelay: TOOLTIP_DELAY_IN_MS }"
       class="copy-button"
       type="button"
-      v-tooltip.focus="{ value: 'Copied', hideDelay: TOOLTIP_DELAY_IN_MS }"
       tabindex="0"
       :aria-label="`Copy ${text}`"
       @click="handleCopyText"
