@@ -12,6 +12,11 @@ import {
   settle,
 } from '../helpers/mount';
 
+type BookingWrapper = Awaited<ReturnType<typeof mountBookingApp>>['wrapper'];
+
+const slotTimes = (wrapper: BookingWrapper) =>
+  wrapper.findAll('.slots__time').map((button) => button.text());
+
 const { notify } = vi.hoisted(() => ({ notify: vi.fn() }));
 
 vi.mock('@/shared/api/use-notifications', () => ({
@@ -121,7 +126,7 @@ describe('booking errors', () => {
     await settle();
 
     expect(api.getAppointments).toHaveBeenLastCalledWith('111', 2027, '04');
-    expect(wrapper.find('.slots__times').text()).toBe('11:00');
+    expect(slotTimes(wrapper)).toEqual(['11:00']);
   });
 
   it('hides booked slots that the API returns', async () => {

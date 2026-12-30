@@ -8,6 +8,11 @@ import {
 } from '../helpers/booking-app';
 import { findButton, isDisabled, settle } from '../helpers/mount';
 
+type BookingWrapper = Awaited<ReturnType<typeof mountBookingApp>>['wrapper'];
+
+const slotTimes = (wrapper: BookingWrapper) =>
+  wrapper.findAll('.slots__time').map((button) => button.text());
+
 const { notify } = vi.hoisted(() => ({ notify: vi.fn() }));
 
 vi.mock('@/shared/api/use-notifications', () => ({
@@ -69,7 +74,7 @@ describe('booking flow', () => {
     // Step 2: date and time. The first free day is opened, past slots are hidden.
     expect(router.currentRoute.value.name).toBe('ClientBookingSchedule');
     expect(api.getAppointments).toHaveBeenCalledWith(MASTER_ID, 2027, '03');
-    expect(wrapper.find('.slots__times').text()).toBe('10:00 20:30');
+    expect(slotTimes(wrapper)).toEqual(['10:00', '20:30']);
     expect(isDisabled(findButton(wrapper, '10'))).toBe(true);
     expect(isDisabled(findButton(wrapper, 'Дальше'))).toBe(true);
 
@@ -150,7 +155,7 @@ describe('booking flow', () => {
     const { wrapper, router } = await mountBookingApp('/client/booking/schedule');
 
     await findButton(wrapper, '15').trigger('click');
-    expect(wrapper.find('.slots__times').text()).toBe('12:00');
+    expect(slotTimes(wrapper)).toEqual(['12:00']);
 
     await findButton(wrapper, '12:00').trigger('click');
     await findButton(wrapper, 'Дальше').trigger('click');

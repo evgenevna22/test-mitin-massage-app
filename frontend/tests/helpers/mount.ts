@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import { flushPromises, type DOMWrapper, type VueWrapper } from '@vue/test-utils';
 import { createPinia } from 'pinia';
 import PrimeVue from 'primevue/config';
@@ -14,6 +15,8 @@ export const createAppPlugins = (): Array<Plugin | [Plugin, ...unknown[]]> => [
 /** Lets mocked API calls resolve and the components re-render. */
 export const settle = async () => {
   await flushPromises();
+  // Async components (Skeleton, CopyText, dialogs) are loaded with dynamic imports.
+  await vi.dynamicImportSettled();
   await flushPromises();
 };
 

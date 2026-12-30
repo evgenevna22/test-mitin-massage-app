@@ -59,16 +59,20 @@ export const getSessionDuration = (
 
 const toDate = (date: string) => new Date(`${date}T12:00:00`);
 
+// An empty or broken date (e.g. the review step opened with an empty form before
+// it redirects) must not throw, or the page fails to render.
+const formatDate = (date: string, options: Intl.DateTimeFormatOptions) => {
+  const value = toDate(date);
+
+  return Number.isNaN(value.getTime())
+    ? ''
+    : new Intl.DateTimeFormat('ru', options).format(value);
+};
+
 /** "2026-11-18" -> "среда, 18 ноября" */
 export const formatBookingDate = (date: string) =>
-  new Intl.DateTimeFormat('ru', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  }).format(toDate(date));
+  formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' });
 
 /** "2026-11-18" -> "18 ноября" */
 export const formatBookingDay = (date: string) =>
-  new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'long' }).format(
-    toDate(date)
-  );
+  formatDate(date, { day: 'numeric', month: 'long' });
