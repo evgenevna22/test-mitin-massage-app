@@ -21,8 +21,13 @@ export const buildInitDataCheckString = (params: URLSearchParams) =>
     .map(([key, value]) => `${key}=${value}`)
     .join('\n');
 
-export const signInitDataCheckString = (checkString: string, botToken: string) => {
-  const secretKey = createHmac('sha256', 'WebAppData').update(botToken).digest();
+export const signInitDataCheckString = (
+  checkString: string,
+  botToken: string
+) => {
+  const secretKey = createHmac('sha256', 'WebAppData')
+    .update(botToken)
+    .digest();
 
   return createHmac('sha256', secretKey).update(checkString).digest('hex');
 };

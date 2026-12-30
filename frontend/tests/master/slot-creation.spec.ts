@@ -87,7 +87,9 @@ describe('admin: creating working slots', () => {
 
     await setWorkingHours(wrapper, '18:00', '10:00');
 
-    expect(wrapper.text()).toContain('the start time must be earlier than end time');
+    expect(wrapper.text()).toContain(
+      'the start time must be earlier than end time'
+    );
     expect(isDisabled(findButton(wrapper, 'Save'))).toBe(true);
 
     await wrapper.find('form').trigger('submit');

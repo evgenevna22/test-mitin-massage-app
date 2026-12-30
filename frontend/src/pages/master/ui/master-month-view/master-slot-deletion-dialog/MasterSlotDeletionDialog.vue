@@ -84,7 +84,7 @@ const handleConfirmDelete = async () => {
 
   try {
     await deleteSlot(props.currentSlot);
-    
+
     emit('slot-deleted');
   } catch (error) {
     errorMessage.value = axios.isAxiosError<BackendError>(error)

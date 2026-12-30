@@ -59,12 +59,9 @@ export const mountBookingApp = async (path: string) => {
   await router.push(path);
   await router.isReady();
 
-  const wrapper = mount(
-    defineComponent({ render: () => h(RouterView) }),
-    {
-      global: { plugins: [...createAppPlugins(), router] },
-    }
-  );
+  const wrapper = mount(defineComponent({ render: () => h(RouterView) }), {
+    global: { plugins: [...createAppPlugins(), router] },
+  });
 
   await settle();
 

@@ -60,7 +60,9 @@ describe('admin: deleting a slot', () => {
   it('asks to confirm and deletes a booked slot', async () => {
     const wrapper = await mountDeletionDialog(BOOKED_SLOT);
 
-    expect(wrapper.text()).toContain('Are you sure you want to delete this slot?');
+    expect(wrapper.text()).toContain(
+      'Are you sure you want to delete this slot?'
+    );
     expect(wrapper.text()).toContain('@anna_client');
     expect(wrapper.text()).toContain('2027-03-12 at 20:30');
     expect(api.deleteSlot).not.toHaveBeenCalled();
@@ -99,7 +101,9 @@ describe('admin: deleting a slot', () => {
   });
 
   it('shows the backend reason when the slot cannot be deleted', async () => {
-    api.deleteSlot.mockRejectedValue(createBackendError(404, 'Slot is not defined'));
+    api.deleteSlot.mockRejectedValue(
+      createBackendError(404, 'Slot is not defined')
+    );
     const wrapper = await mountDeletionDialog(BOOKED_SLOT);
 
     await findButton(wrapper, 'Proceed').trigger('click');

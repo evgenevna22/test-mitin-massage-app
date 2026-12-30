@@ -34,7 +34,11 @@ const api = {
 };
 
 const MASTER_ID = '111';
-const slot = (date: string, time: string, masterId = MASTER_ID): ClientSlotDTO => ({
+const slot = (
+  date: string,
+  time: string,
+  masterId = MASTER_ID
+): ClientSlotDTO => ({
   id: `${masterId}_${date}_${time}`,
   date,
   time,
@@ -141,7 +145,9 @@ describe('booking flow', () => {
 
     const url = new URL(openLink.mock.calls[0][0]);
     expect(url.hostname).toBe('calendar.google.com');
-    expect(url.searchParams.get('dates')).toBe('20270312T100000/20270312T110000');
+    expect(url.searchParams.get('dates')).toBe(
+      '20270312T100000/20270312T110000'
+    );
     expect(url.searchParams.get('ctz')).toBe('Europe/Belgrade');
     expect(url.searchParams.get('text')).toBe('Mitin Massage: relax massage');
 
@@ -152,7 +158,9 @@ describe('booking flow', () => {
 
   it('books a regular slot without the 90-minute extension and without a comment', async () => {
     seedBookingForm({ massageType: '40 min. leg massage' });
-    const { wrapper, router } = await mountBookingApp('/client/booking/schedule');
+    const { wrapper, router } = await mountBookingApp(
+      '/client/booking/schedule'
+    );
 
     await findButton(wrapper, '15').trigger('click');
     expect(slotTimes(wrapper)).toEqual(['12:00']);
@@ -213,7 +221,9 @@ describe('booking flow', () => {
 
   it('clears the form when the client closes the booking', async () => {
     seedBookingForm({ massageType: 'classic massage' });
-    const { wrapper, router } = await mountBookingApp('/client/booking/schedule');
+    const { wrapper, router } = await mountBookingApp(
+      '/client/booking/schedule'
+    );
 
     await findButton(wrapper, 'Закрыть запись').trigger('click');
     await settle();

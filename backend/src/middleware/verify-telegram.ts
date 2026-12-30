@@ -10,10 +10,10 @@ export const verifyTelegram = (
 ) => {
   if (process.env.NODE_ENV === 'development') {
     const configuredDevId = config.DEV_TELEGRAM_USER_ID;
-    const devMasterId = configuredDevId &&
-      config.MASTER_TELEGRAM_IDS.includes(configuredDevId)
-      ? configuredDevId
-      : config.MASTER_TELEGRAM_IDS[0];
+    const devMasterId =
+      configuredDevId && config.MASTER_TELEGRAM_IDS.includes(configuredDevId)
+        ? configuredDevId
+        : config.MASTER_TELEGRAM_IDS[0];
 
     req.telegramUser = {
       id: Number(devMasterId),

@@ -13,7 +13,11 @@ const setup = () => {
     calendarView,
     selectedDates,
     loadMonthData,
-    actions: useExistingSlotActions({ calendarView, selectedDates, loadMonthData }),
+    actions: useExistingSlotActions({
+      calendarView,
+      selectedDates,
+      loadMonthData,
+    }),
   };
 };
 
@@ -62,7 +66,9 @@ describe('admin: month view after slot changes', () => {
   it('reloads the target month and leaves editing after a booking is moved', async () => {
     const { actions, loadMonthData, calendarView } = setup();
 
-    actions.editSlot(createSlot({ id: 'source', status: 'booked', userId: 42 }));
+    actions.editSlot(
+      createSlot({ id: 'source', status: 'booked', userId: 42 })
+    );
     actions.selectTarget(createSlot({ id: 'target', date: '2027-05-20' }));
     await actions.handleSlotSaved();
 

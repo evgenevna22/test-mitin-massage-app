@@ -29,7 +29,9 @@ const validFields = (authDate = NOW - 60) => ({
 
 describe('Telegram Mini App sign-in check', () => {
   it('accepts data signed with the bot token and returns the user', () => {
-    expect(verifyTelegramInitData(signInitData(validFields()), BOT_TOKEN, NOW)).toEqual({
+    expect(
+      verifyTelegramInitData(signInitData(validFields()), BOT_TOKEN, NOW)
+    ).toEqual({
       valid: true,
       user: USER,
     });
@@ -48,7 +50,9 @@ describe('Telegram Mini App sign-in check', () => {
     const params = new URLSearchParams(signInitData(validFields()));
     params.set('user', JSON.stringify({ ...USER, id: 1 }));
 
-    expect(verifyTelegramInitData(params.toString(), BOT_TOKEN, NOW).valid).toBe(false);
+    expect(
+      verifyTelegramInitData(params.toString(), BOT_TOKEN, NOW).valid
+    ).toBe(false);
   });
 
   it('rejects data older than an hour', () => {

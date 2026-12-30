@@ -36,5 +36,5 @@ export default typescriptEslint.config(
     },
   },
   // Prettier owns formatting; this turns off the style rules that would fight it.
-  eslintConfigPrettier,
+  eslintConfigPrettier
 );

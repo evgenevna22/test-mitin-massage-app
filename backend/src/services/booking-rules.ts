@@ -28,7 +28,10 @@ export const getBookingFailure = (
 };
 
 export type CancelBookingFailureReason =
-  'not_found' | 'already_free' | 'forbidden' | 'already_started';
+  | 'not_found'
+  | 'already_free'
+  | 'forbidden'
+  | 'already_started';
 
 export type CancelBookingFailure = {
   status: 404 | 403 | 409;

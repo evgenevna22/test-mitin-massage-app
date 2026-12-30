@@ -1,5 +1,9 @@
 import { vi } from 'vitest';
-import { flushPromises, type DOMWrapper, type VueWrapper } from '@vue/test-utils';
+import {
+  flushPromises,
+  type DOMWrapper,
+  type VueWrapper,
+} from '@vue/test-utils';
 import { createPinia } from 'pinia';
 import PrimeVue from 'primevue/config';
 import ToastService from 'primevue/toastservice';

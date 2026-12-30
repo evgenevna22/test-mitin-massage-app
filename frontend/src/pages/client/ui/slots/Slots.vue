@@ -96,8 +96,6 @@ const bookSlot = async () => {
     ...(bookingDetails.comment.trim() && {
       comment: bookingDetails.comment.trim(),
     }),
-
-    
   });
   console.log('isBooked', isBooked);
 

@@ -54,7 +54,9 @@ describe('booking errors', () => {
   });
 
   it('keeps the client on the review step when the slot was already taken', async () => {
-    api.bookSlot.mockRejectedValue(createBackendError(409, 'Slot is already booked'));
+    api.bookSlot.mockRejectedValue(
+      createBackendError(409, 'Slot is already booked')
+    );
     seedBookingForm(FILLED_FORM);
 
     const { wrapper, router } = await mountBookingApp('/client/booking/review');
@@ -120,7 +122,12 @@ describe('booking errors', () => {
     expect(isDisabled(findButton(wrapper, 'Предыдущий месяц'))).toBe(true);
 
     api.getAppointments.mockResolvedValue([
-      { id: '111_2027-04-02_11:00', date: '2027-04-02', time: '11:00', status: 'free' },
+      {
+        id: '111_2027-04-02_11:00',
+        date: '2027-04-02',
+        time: '11:00',
+        status: 'free',
+      },
     ]);
     await findButton(wrapper, 'Следующий месяц').trigger('click');
     await settle();
@@ -131,7 +138,12 @@ describe('booking errors', () => {
 
   it('hides booked slots that the API returns', async () => {
     api.getAppointments.mockResolvedValue([
-      { id: '111_2027-03-12_10:00', date: '2027-03-12', time: '10:00', status: 'booked' },
+      {
+        id: '111_2027-03-12_10:00',
+        date: '2027-03-12',
+        time: '10:00',
+        status: 'booked',
+      },
     ]);
     seedBookingForm({ massageType: 'classic massage' });
 
